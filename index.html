@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TuProfe20 Lab | Participación en vivo</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fuentes Futuristas y Legibles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tone.js para efectos sonoros sincronizados sin URLs externas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- jsPDF y AutoTable para exportación PDF por clase -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- SheetJS para exportación Excel acumulado (.xlsx) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            tpDark: '#050A18',
+            tpPanel: '#0C1630',
+            tpBlue: '#00D2FF',
+            tpBlueDeep: '#0057FF',
+            tpGold: '#FFD700',
+            tpGoldDeep: '#FF9900',
+            tpViolet: '#7C3AED',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================
+       ESTILOS BASE Y ESTÉTICA TUPROFE20 (FUTURISTA 9:16)
+       ========================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: #030712;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Fondo futurista fuera del marco 9:16 en pantallas grandes */
+    body.teacher-mode {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(0, 210, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255, 215, 0, 0.12), transparent 45%),
+        radial-gradient(circle at 50% 50%, #071128 0%, #02050E 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    /* Contenedor estrictamente vertical 9:16 optimizado para móvil */
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      height: 100dvh;
+      background:
+        radial-gradient(circle at 80% 0%, rgba(0, 210, 255, 0.12), transparent 36%),
+        radial-gradient(circle at 10% 100%, rgba(255, 215, 0, 0.08), transparent 38%),
+        linear-gradient(180deg, #060E22 0%, #0A1533 52%, #040917 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 210, 255, 0.2), 0 0 0 1px rgba(0, 210, 255, 0.28);
+    }
+
+    @media (min-width: 500px) {
+      body.teacher-mode {
+        padding: 12px 10px;
+        align-items: center;
+      }
+      .phone-frame {
+        height: calc(100vh - 24px);
+        max-height: 900px;
+        border-radius: 28px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 210, 255, 0.35);
+      }
+    }
+
+    /* Scrollbar sutil */
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 210, 255, 0.35);
+      border-radius: 999px;
+    }
+
+    /* Botones con brillo futurista */
+    .glow-blue {
+      box-shadow: 0 0 16px rgba(0, 210, 255, 0.35);
+    }
+    .glow-gold {
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.45);
+    }
+
+    .score-btn {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .score-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* =========================================================
+       MODO OBS PURO: CROMA VERDE #00FF00 (540 x 240 PX)
+       ========================================================= */
+    body.obs-pure-mode {
+      background-color: #00FF00 !important;
+      background-image: none !important;
+      overflow: hidden !important;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    /* Recuadro exacto de 540 x 240 px para fuente de navegador OBS */
+    .obs-stage {
+      width: 540px;
+      height: 240px;
+      background-color: #00FF00;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Escala responsiva cuando se visualiza como monitor dentro del panel móvil 9:16 */
+    .obs-preview-wrapper {
+      width: 100%;
+      aspect-ratio: 540 / 240;
+      background-color: #00FF00;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid rgba(0, 210, 255, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .obs-preview-scaler {
+      width: 540px;
+      height: 240px;
+      transform-origin: top left;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* Tarjeta animada dentro de la alerta OBS */
+    .obs-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.45);
+      opacity: 0;
+      width: 462px;
+      padding: 15px 22px 17px;
+      border-radius: 24px;
+      text-align: center;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 15;
+      /* Sin verdes puros dentro de la tarjeta para un Chroma Key #00FF00 perfecto */
+      background: linear-gradient(135deg, #061028 0%, #0E1F4F 52%, #190F3F 100%);
+      border: 3px solid #00D2FF;
+      box-shadow: 0 14px 34px rgba(4, 10, 28, 0.78), inset 0 0 26px rgba(0, 210, 255, 0.28);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Destello diagonal animado sobre la tarjeta OBS */
+    .obs-card::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -80%;
+      width: 55%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      transform: rotate(22deg);
+      pointer-events: none;
+    }
+
+    .obs-card.show::before {
+      animation: obsCardSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+    }
+
+    @keyframes obsCardSweep {
+      0%   { left: -80%; opacity: 0.9; }
+      100% { left: 140%; opacity: 0; }
+    }
+
+    .obs-card.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .obs-card.hide {
+      opacity: 0;
+      transform: translate(-50%, -42%) scale(0.82);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    /* Niveles visuales progresivos y más espectaculares según puntaje */
+    .obs-card.tier-100 {
+      border-color: #00D2FF;
+      background: linear-gradient(135deg, #07132E 0%, #0B2559 55%, #09173A 100%);
+      box-shadow: 0 10px 28px rgba(0, 12, 40, 0.75), 0 0 24px rgba(0, 210, 255, 0.7), inset 0 0 22px rgba(0, 210, 255, 0.25);
+    }
+    .obs-card.tier-200 {
+      border-color: #38BDF8;
+      background: linear-gradient(135deg, #061436 0%, #0F3480 50%, #1E1B5C 100%);
+      box-shadow: 0 12px 30px rgba(0, 12, 40, 0.8), 0 0 30px rgba(56, 189, 248, 0.85), inset 0 0 26px rgba(56, 189, 248, 0.3);
+      animation: obsPulseSoft 1.1s ease-in-out infinite alternate;
+    }
+    .obs-card.tier-500 {
+      border-width: 3.5px;
+      border-color: #F59E0B;
+      background: linear-gradient(135deg, #0A153B 0%, #242178 48%, #4C126E 100%);
+      box-shadow: 0 12px 34px rgba(10, 10, 40, 0.85), 0 0 36px rgba(245, 158, 11, 0.9), inset 0 0 30px rgba(255, 215, 0, 0.28);
+      animation: obsPulseEpic 0.9s ease-in-out infinite alternate;
+    }
+    .obs-card.tier-1000 {
+      border-width: 4px;
+      border-color: #FFD700;
+      background: linear-gradient(135deg, #0B1238 0%, #2F1678 45%, #6B1785 82%, #1D4ED8 100%);
+      box-shadow: 0 14px 38px rgba(10, 8, 35, 0.9), 0 0 44px rgba(255, 215, 0, 0.95), inset 0 0 34px rgba(255, 215, 0, 0.35);
+      animation: obsImpactPop 0.38s ease-out, obsPulseEpic 0.78s ease-in-out 0.38s infinite alternate;
+    }
+    .obs-card.tier-2000 {
+      border-width: 4.5px;
+      border-color: #FFF066;
+      background: linear-gradient(135deg, #090D2B 0%, #3B0764 34%, #9D174D 68%, #1D4ED8 100%);
+      box-shadow: 0 16px 46px rgba(8, 5, 30, 0.95), 0 0 54px rgba(255, 215, 0, 1), inset 0 0 40px rgba(255, 224, 102, 0.45);
+      animation: obsShakeLegend 0.45s ease-out, obsPulseLegend 0.65s ease-in-out 0.45s infinite alternate;
+    }
+
+    @keyframes obsPulseSoft {
+      from { transform: translate(-50%, -50%) scale(1); }
+      to { transform: translate(-50%, -50%) scale(1.022); }
+    }
+
+    @keyframes obsImpactPop {
+      0%   { transform: translate(-50%, -50%) scale(0.7); }
+      55%  { transform: translate(-50%, -50%) scale(1.07); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes obsPulseEpic {
+      from { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+      to { transform: translate(-50%, -50%) scale(1.035); filter: brightness(1.1); }
+    }
+
+    @keyframes obsPulseLegend {
+      from { transform: translate(-50%, -50%) scale(1); filter: brightness(1) saturate(1.05); }
+      to { transform: translate(-50%, -50%) scale(1.05); filter: brightness(1.18) saturate(1.25); }
+    }
+
+    @keyframes obsShakeLegend {
+      0%   { transform: translate(-50%, -50%) scale(0.7) rotate(0deg); }
+      20%  { transform: translate(-52%, -48%) scale(1.1) rotate(-2deg); }
+      45%  { transform: translate(-48%, -52%) scale(1.05) rotate(2deg); }
+      70%  { transform: translate(-51%, -49%) scale(1.03) rotate(-1deg); }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    }
+
+    .obs-points-text {
+      font-family: 'Orbitron', sans-serif;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF3A1 28%, #FFD700 62%, #FF8C00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75));
+      letter-spacing: 0.03em;
+    }
+
+    .obs-points-text.legend-glow {
+      filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.95)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+    }
+
+    /* Botón discreto para salir del modo OBS puro (solo visible al pasar el mouse en esquina inferior derecha) */
+    .obs-exit-pill {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 9999;
+    }
+    .obs-exit-pill:hover {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="teacher-mode">
+
+  <!-- =========================================================
+       VISTA 1: PANEL VERTICAL DEL PROFESOR (9:16 MÓVIL)
+       ========================================================= -->
+  <div id="teacherApp" class="phone-frame">
+
+    <!-- ENCABEZADO FUTURISTA TUPROFE20 -->
+    <header class="px-3.5 pt-3 pb-2.5 bg-gradient-to-r from-[#08132E]/95 via-[#0F2357]/95 to-[#08132E]/95 border-b border-cyan-400/30 shrink-0 backdrop-blur-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Logo SVG TuProfe20 -->
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-600 to-amber-400 p-[2px] shrink-0 glow-blue">
+            <div class="w-full h-full rounded-[10px] bg-[#071026] flex items-center justify-center">
+              <span class="font-display font-black text-sm bg-gradient-to-r from-cyan-300 to-amber-300 bg-clip-text text-transparent">20</span>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-display font-extrabold text-[13px] sm:text-sm tracking-wide text-white truncate leading-tight">
+              TuProfe20 <span class="text-cyan-400">Lab</span>
+            </h1>
+            <p id="headerClassroomSubtitle" class="text-[11px] text-amber-300 font-semibold truncate leading-tight">
+              Aula 2 – Participación en vivo
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles rápidos superiores -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnToggleSound" title="Activar/Silenciar audio" class="w-8 h-8 rounded-xl bg-slate-800/80 border border-cyan-400/30 flex items-center justify-center text-cyan-300 active:scale-95 transition">
+            <span id="soundIcon">🔊</span>
+          </button>
+          <button id="btnToggleObsMonitor" title="Mostrar/Ocultar Monitor OBS" class="px-2.5 h-8 rounded-xl bg-gradient-to-r from-blue-600/90 to-cyan-500/90 border border-cyan-300/50 text-[11px] font-bold text-white flex items-center gap-1 active:scale-95 transition shadow">
+            <span>OBS</span>
+            <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector de Aula (1 a 5) + Título Editable de la Clase -->
+      <div class="mt-2.5 grid grid-cols-12 gap-1.5">
+        <select id="classroomSelect" aria-label="Seleccionar aula" class="col-span-4 px-2 py-1.5 rounded-xl bg-[#050B1A]/90 border border-cyan-400/40 text-amber-300 text-[11px] font-display font-bold focus:outline-none focus:border-cyan-300">
+          <option value="Aula 1">Aula 1</option>
+          <option value="Aula 2" selected>Aula 2</option>
+          <option value="Aula 3">Aula 3</option>
+          <option value="Aula 4">Aula 4</option>
+          <option value="Aula 5">Aula 5</option>
+        </select>
+        <input id="classTitleInput" type="text" maxlength="55" placeholder="Título de la clase..." class="col-span-8 px-2.5 py-1.5 rounded-xl bg-[#050B1A]/90 border border-cyan-400/30 text-white placeholder-slate-400 text-[11px] font-semibold focus:outline-none focus:border-cyan-300" />
+      </div>
+
+      <!-- Barra de Lema + Autoguardado + Asistencia -->
+      <div class="mt-2 flex items-center justify-between text-[11px] bg-[#050B1A]/75 rounded-xl px-2.5 py-1.5 border border-white/10">
+        <span class="font-semibold italic text-cyan-300 tracking-wide">«Aprende haciendo»</span>
+        <div class="flex items-center gap-2.5">
+          <span id="attendanceSummary" class="text-amber-300 font-bold">12/12 Pres.</span>
+          <span id="autosaveBadge" class="text-sky-300/90 flex items-center gap-1 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Guardado
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MONITOR EN VIVO OBS (540×240 ESCALADO + ACCESOS OBS) -->
+    <section id="obsMonitorSection" class="px-3 pt-2.5 pb-1 shrink-0 bg-[#060E22]/90 border-b border-cyan-400/20">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] font-display uppercase tracking-wider text-cyan-300 font-bold flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#00FF00]"></span>
+          Vista OBS 540×240 (Croma #00FF00)
+        </span>
+        <div class="flex items-center gap-1">
+          <button id="btnOpenObsPopup" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-400/30 text-[10px] font-semibold text-cyan-200 active:scale-95 transition">
+            Ventana OBS
+          </button>
+          <button id="btnSwitchObsPure" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[10px] font-semibold text-amber-200 active:scale-95 transition">
+            Pantalla Pura
+          </button>
+          <button id="btnCopyObsUrl" class="px-2 py-1 rounded-lg bg-blue-600/30 hover:bg-blue-600/40 border border-blue-400/40 text-[10px] font-semibold text-blue-200 active:scale-95 transition">
+            URL
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor escalado exacto 540x240 -->
+      <div id="obsPreviewWrapper" class="obs-preview-wrapper">
+        <div id="obsPreviewScaler" class="obs-preview-scaler">
+          <div id="obsStagePreview" class="obs-stage">
+            <!-- Capa trasera de rayos y ondas detrás de la tarjeta -->
+            <canvas id="obsBackCanvasPreview" width="540" height="240" class="absolute inset-0 z-10 pointer-events-none"></canvas>
+            <!-- Capa frontal de monedas doradas y partículas -->
+            <canvas id="obsCanvasPreview" width="540" height="240" class="absolute inset-0 z-20 pointer-events-none"></canvas>
+            <div id="obsCardPreview" class="obs-card">
+              <div id="obsBadgePreview" class="inline-block px-3 py-0.5 rounded-full text-[11px] font-display font-bold uppercase tracking-widest bg-cyan-400/20 text-cyan-200 border border-cyan-300/40 mb-1">
+                PARTICIPACIÓN
+              </div>
+              <div id="obsStudentPreview" class="text-[24px] font-extrabold text-white tracking-tight truncate px-2 leading-tight">
+                Alumno Ejemplo
+              </div>
+              <div class="font-display font-black text-[21px] tracking-widest text-amber-300 leading-tight mt-0.5 drop-shadow">
+                ¡GANASTE!
+              </div>
+              <div id="obsPointsPreview" class="obs-points-text font-black text-[48px] leading-none mt-1">
+                +500
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DE ASIGNACIÓN DE PUNTOS + MODO PRUEBA -->
+    <section class="px-3 pt-2.5 pb-2 shrink-0 bg-[#08132B]/95 border-b border-cyan-500/20">
+      <!-- Alumno seleccionado + Botón Modo Prueba / Deshacer -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="min-w-0 flex-1 bg-slate-900/90 border border-cyan-400/35 rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+          <div class="min-w-0">
+            <div class="text-[9px] uppercase tracking-wider text-cyan-300/80 font-bold">Alumno activo</div>
+            <div id="selectedStudentName" class="text-xs font-extrabold text-white truncate">Selecciona un alumno</div>
+          </div>
+          <div id="selectedStudentPoints" class="font-display text-xs font-black text-amber-300 pl-2 shrink-0">0 pts</div>
+        </div>
+
+        <!-- Botón de Prueba que NO altera puntajes reales -->
+        <button id="btnTestMode" class="px-2.5 py-2 rounded-xl border text-[11px] font-bold flex flex-col items-center justify-center leading-tight active:scale-95 transition bg-purple-600/25 border-purple-400/50 text-purple-200 shrink-0">
+          <span id="testModeIcon">🧪</span>
+          <span id="testModeLabel" class="text-[9px] mt-0.5">Prueba</span>
+        </button>
+
+        <!-- Deshacer última acción -->
+        <button id="btnUndo" title="Deshacer último puntaje" class="px-2.5 py-2 rounded-xl bg-slate-800/90 border border-slate-600/60 text-slate-200 text-[11px] font-bold flex flex-col items-center justify-center leading-tight active:scale-95 transition disabled:opacity-40 shrink-0">
+          <span>↩</span>
+          <span class="text-[9px] mt-0.5">Deshacer</span>
+        </button>
+      </div>
+
+      <!-- Banner indicador si el Modo Prueba está activo -->
+      <div id="testModeBanner" class="hidden mb-2 px-2.5 py-1 rounded-xl bg-purple-600/30 border border-purple-400/60 text-[11px] text-purple-100 font-semibold flex items-center justify-between">
+        <span>🧪 MODO PRUEBA ACTIVO: No altera puntajes reales</span>
+        <button id="btnExitTestMode" class="underline text-amber-300 font-bold ml-2">Salir</button>
+      </div>
+
+      <!-- 5 Botones del Sistema de Puntuación -->
+      <div class="grid grid-cols-5 gap-1.5">
+        <button data-points="100" class="score-btn rounded-xl p-1.5 bg-gradient-to-b from-sky-500 to-blue-700 border border-sky-300/50 text-white flex flex-col items-center justify-center shadow-md">
+          <span class="font-display font-black text-xs">+100</span>
+          <span class="text-[9px] leading-tight text-sky-100 mt-0.5 text-center">Oral</span>
+        </button>
+
+        <button data-points="200" class="score-btn rounded-xl p-1.5 bg-gradient-to-b from-cyan-500 to-blue-700 border border-cyan-300/50 text-white flex flex-col items-center justify-center shadow-md">
+          <span class="font-display font-black text-xs">+200</span>
+          <span class="text-[9px] leading-tight text-cyan-100 mt-0.5 text-center">Oral+Expl.</span>
+        </button>
+
+        <button data-points="500" class="score-btn rounded-xl p-1.5 bg-gradient-to-b from-indigo-500 to-purple-700 border border-indigo-300/50 text-white flex flex-col items-center justify-center shadow-md">
+          <span class="font-display font-black text-xs">+500</span>
+          <span class="text-[9px] leading-tight text-indigo-100 mt-0.5 text-center">Dest.+Cám</span>
+        </button>
+
+        <button data-points="1000" class="score-btn rounded-xl p-1.5 bg-gradient-to-b from-amber-400 to-orange-600 border border-amber-200/70 text-slate-950 flex flex-col items-center justify-center shadow-md">
+          <span class="font-display font-black text-[11px]">+1 000</span>
+          <span class="text-[9px] leading-tight font-bold text-slate-900 mt-0.5 text-center">Pantalla</span>
+        </button>
+
+        <button data-points="2000" class="score-btn rounded-xl p-1.5 bg-gradient-to-b from-yellow-300 via-amber-400 to-pink-600 border border-yellow-200 text-slate-950 flex flex-col items-center justify-center shadow-lg glow-gold">
+          <span class="font-display font-black text-[11px]">+2 000</span>
+          <span class="text-[9px] leading-tight font-extrabold text-slate-950 mt-0.5 text-center">Pro+Tech</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- BARRA DE GESTIÓN DE ALUMNOS (EXCEL + AGREGAR HASTA 15 + PODIO + NUEVA CLASE) -->
+    <div class="px-3 py-2 bg-[#050B1A]/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-1.5 text-[11px] shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <!-- Input oculto para importar Excel de alumnos -->
+        <input id="excelStudentsInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+        <button id="btnImportExcel" title="Importar lista de alumnos desde Excel (hasta 15)" class="px-2 py-1 rounded-lg bg-gradient-to-r from-blue-600/35 to-cyan-500/35 border border-cyan-400/50 text-cyan-200 font-bold flex items-center gap-1 active:scale-95 transition shrink-0">
+          <span>📥</span>
+          <span>Excel Alumnos</span>
+        </button>
+        <button id="btnAddStudent" title="Agregar alumno manualmente (máx. 15)" class="px-2 py-1 rounded-lg bg-slate-800/90 border border-cyan-400/35 text-amber-300 font-bold active:scale-95 transition shrink-0">
+          + Alumno (<span id="studentCountBadge">12</span>/15)
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnRanking" class="px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/35 text-amber-300 font-bold active:scale-95 transition">
+          🏆 Podio
+        </button>
+        <button id="btnNewSession" class="px-2 py-1 rounded-lg bg-cyan-400/15 border border-cyan-400/35 text-cyan-300 font-bold active:scale-95 transition">
+          + Clase
+        </button>
+      </div>
+    </div>
+
+    <!-- LISTA DE ALUMNOS (HASTA 15, EDITABLES, ASISTENCIA Y CORRECCIÓN) -->
+    <main id="studentsContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 py-2.5 space-y-2">
+      <!-- Renderizado dinámicamente por JS -->
+    </main>
+
+    <!-- BARRA INFERIOR DE EXPORTACIÓN Y UTILIDADES -->
+    <footer class="px-3 py-2.5 bg-[#071026] border-t border-cyan-400/25 shrink-0">
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btnExportPDF" class="py-2 px-2 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 border border-rose-300/40 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
+          <span>📄</span>
+          <span>PDF Clase</span>
+        </button>
+
+        <button id="btnExportExcel" class="py-2 px-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 border border-cyan-300/50 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition shadow">
+          <span>📊</span>
+          <span>Excel Acum.</span>
+        </button>
+
+        <button id="btnQuickTestBurst" class="py-2 px-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 border border-yellow-200/70 text-slate-950 text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition shadow">
+          <span>⚡</span>
+          <span>Test OBS</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       VISTA 2: PANTALLA INDEPENDIENTE OBS (540×240, #00FF00)
+       ========================================================= -->
+  <div id="obsPureApp" class="hidden">
+    <div id="obsStagePure" class="obs-stage">
+      <canvas id="obsBackCanvasPure" width="540" height="240" class="absolute inset-0 z-10 pointer-events-none"></canvas>
+      <canvas id="obsCanvasPure" width="540" height="240" class="absolute inset-0 z-20 pointer-events-none"></canvas>
+      <div id="obsCardPure" class="obs-card">
+        <div id="obsBadgePure" class="inline-block px-3 py-0.5 rounded-full text-[11px] font-display font-bold uppercase tracking-widest bg-cyan-400/20 text-cyan-200 border border-cyan-300/40 mb-1">
+          PARTICIPACIÓN
+        </div>
+        <div id="obsStudentPure" class="text-[24px] font-extrabold text-white tracking-tight truncate px-2 leading-tight">
+          Alumno Ejemplo
+        </div>
+        <div class="font-display font-black text-[21px] tracking-widest text-amber-300 leading-tight mt-0.5 drop-shadow">
+          ¡GANASTE!
+        </div>
+        <div id="obsPointsPure" class="obs-points-text font-black text-[48px] leading-none mt-1">
+          +500
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón flotante invisible hasta pasar el cursor para regresar al panel -->
+    <div class="obs-exit-pill flex gap-2">
+      <button id="btnTestInObsPure" class="px-3 py-1.5 rounded-xl bg-slate-900/90 text-amber-300 text-xs font-bold border border-amber-400/50 shadow-lg">
+        ⚡ Probar 2000
+      </button>
+      <button id="btnExitObsPure" class="px-3 py-1.5 rounded-xl bg-slate-900/90 text-cyan-300 text-xs font-bold border border-cyan-400/50 shadow-lg">
+        ← Volver al Panel
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALES PERSONALIZADOS (SIN alert() NI confirm())
+       ========================================================= -->
+  <!-- Modal: Corrección de Puntaje y Edición de Alumno -->
+  <div id="modalEditStudent" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[360px] rounded-2xl bg-[#0C1630] border border-cyan-400/40 p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display text-sm font-bold text-cyan-300">Editar Alumno y Puntaje</h2>
+        <button data-close-modal="modalEditStudent" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] text-slate-300 font-semibold mb-1">Nombre del alumno</label>
+          <input id="editStudentNameInput" type="text" maxlength="40" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-400/35 text-white text-sm focus:outline-none focus:border-cyan-300" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-300 font-semibold mb-1">Puntaje Clase Actual</label>
+            <input id="editStudentClassPts" type="number" step="50" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-400/40 text-amber-300 font-display font-bold text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-300 font-semibold mb-1">Puntaje Acumulado</label>
+            <input id="editStudentTotalPts" type="number" step="50" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-400/40 text-cyan-300 font-display font-bold text-sm focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Botones rápidos de corrección -->
+        <div>
+          <div class="text-[10px] text-slate-400 mb-1.5 font-semibold uppercase">Corrección rápida (Clase y Acumulado)</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button data-adjust="-100" class="adj-btn py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold">-100</button>
+            <button data-adjust="-200" class="adj-btn py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold">-200</button>
+            <button data-adjust="-500" class="adj-btn py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold">-500</button>
+            <button data-adjust="+100" class="adj-btn py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold">+100</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex gap-2">
+        <button id="btnDeleteStudent" class="px-3 py-2 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-300 text-xs font-bold">🗑</button>
+        <button data-close-modal="modalEditStudent" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancelar</button>
+        <button id="btnSaveStudentEdit" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold shadow">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ranking / Podio -->
+  <div id="modalRanking" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[370px] max-h-[82vh] flex flex-col rounded-2xl bg-[#0C1630] border border-amber-400/45 p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <h2 id="rankingModalTitle" class="font-display text-sm font-bold text-amber-300">🏆 Ranking Aula 2</h2>
+        <button data-close-modal="modalRanking" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="rankingList" class="overflow-y-auto custom-scroll space-y-2 flex-1 pr-1"></div>
+      <div class="mt-3 pt-2 border-t border-white/10 text-center text-[11px] text-cyan-300 italic">
+        TuProfe20 Lab · «Aprende haciendo»
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva Clase / Gestión de Sesión -->
+  <div id="modalNewSession" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[360px] rounded-2xl bg-[#0C1630] border border-cyan-400/45 p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="font-display text-sm font-bold text-cyan-300">Gestión de Clase</h2>
+        <button data-close-modal="modalNewSession" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 mb-3">
+        Al iniciar una nueva clase, los puntajes de la clase actual vuelven a <b>0</b>, pero el <b>puntaje acumulado</b> y el historial para Excel se conservan intactos.
+      </p>
+
+      <label class="block text-[11px] text-slate-300 font-semibold mb-1">Nombre de la nueva clase</label>
+      <input id="newSessionNameInput" type="text" placeholder="Ej. Clase 2 - Robótica" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-400/35 text-white text-sm mb-3 focus:outline-none" />
+
+      <div class="space-y-2">
+        <button id="btnConfirmNewSession" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold shadow">
+          ✨ Iniciar Nueva Clase (Conservar Acumulado)
+        </button>
+        <button id="btnResetAllData" class="w-full py-2 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-300 text-xs font-bold">
+          🗑 Reiniciar Todo el Ciclo (Cero absoluto)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Selector rápido de Test OBS -->
+  <div id="modalTestObs" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[350px] rounded-2xl bg-[#0C1630] border border-purple-400/50 p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-display text-sm font-bold text-amber-300">⚡ Prueba de Alerta OBS</h2>
+        <button data-close-modal="modalTestObs" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-300 mb-3">
+        Dispara una animación real en OBS y en el monitor sin modificar los puntajes ni la asistencia.
+      </p>
+      <div class="grid grid-cols-1 gap-2">
+        <button data-test-tier="100" class="test-tier-btn py-2 px-3 rounded-xl bg-sky-600/30 border border-sky-400/50 text-sky-100 text-xs font-bold flex justify-between">
+          <span>+100 · Participación oral</span><span>Probar ▶</span>
+        </button>
+        <button data-test-tier="200" class="test-tier-btn py-2 px-3 rounded-xl bg-cyan-600/30 border border-cyan-400/50 text-cyan-100 text-xs font-bold flex justify-between">
+          <span>+200 · Oral con explicación</span><span>Probar ▶</span>
+        </button>
+        <button data-test-tier="500" class="test-tier-btn py-2 px-3 rounded-xl bg-indigo-600/30 border border-indigo-400/50 text-indigo-100 text-xs font-bold flex justify-between">
+          <span>+500 · Destacada + cámara</span><span>Probar ▶</span>
+        </button>
+        <button data-test-tier="1000" class="test-tier-btn py-2 px-3 rounded-xl bg-amber-500/30 border border-amber-400/60 text-amber-100 text-xs font-bold flex justify-between">
+          <span>+1 000 · Expo pantalla</span><span>Probar ▶</span>
+        </button>
+        <button data-test-tier="2000" class="test-tier-btn py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400/35 to-pink-500/35 border border-yellow-300/80 text-yellow-100 text-xs font-extrabold flex justify-between">
+          <span>+2 000 · Expo + Cámara + Tech</span><span>🔥 Probar ▶</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificación (Reemplaza alert()) -->
+  <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastText" class="px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-400/60 text-cyan-100 text-xs font-bold shadow-xl whitespace-nowrap">
+      Notificación
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       TUPROFE20 LAB | AULA 2 – PARTICIPACIÓN EN VIVO
+       Arquitectura: Estado persistente + Canal OBS + Motor Física Monedas + Audio
+       ========================================================================= */
+
+    (function () {
+      'use strict';
+
+      // --- Constantes del Sistema de Puntuación ---
+      const MAX_STUDENTS = 15;
+      const SCORE_TIERS = {
+        100:  { label: 'Participación oral', short: 'ORAL', coins: 16, particles: 26, fireworks: 0, rays: 0, badge: '⚡ PARTICIPACIÓN ORAL' },
+        200:  { label: 'Participación oral con explicación', short: 'EXPLICACIÓN', coins: 26, particles: 44, fireworks: 1, rays: 8, badge: '💡 ORAL + EXPLICACIÓN' },
+        500:  { label: 'Explicación destacada con cámara encendida', short: 'DESTACADA', coins: 40, particles: 68, fireworks: 2, rays: 12, badge: '🎥 DESTACADA + CÁMARA' },
+        1000: { label: 'Exposición compartiendo pantalla', short: 'EXPOSICIÓN', coins: 62, particles: 105, fireworks: 4, rays: 16, badge: '🖥️ EXPOSICIÓN EN PANTALLA' },
+        2000: { label: 'Exposición + cámara + herramientas tecnológicas', short: 'LEGENDARIO', coins: 90, particles: 155, fireworks: 6, rays: 22, badge: '👑 ★ NIVEL PRO + TECH ★ 👑' }
+      };
+
+      const STORAGE_KEY = 'tuprofe20_lab_aula2_v2';
+      const EVENT_KEY   = 'tuprofe20_lab_obs_trigger';
+
+      // --- Alumnos iniciales (editables, soporta hasta 15) ---
+      function createDefaultStudents() {
+        const names = [
+          'Sofía Mendoza', 'Mateo Quispe', 'Valentina Rojas', 'Sebastián Paredes',
+          'Camila Torres', 'Lucas Herrera', 'Luciana Vargas', 'Diego Castillo',
+          'Isabella Flores', 'Thiago Chávez', 'Antonella Cruz', 'Gabriel Salazar'
+        ];
+        return names.map((name, i) => ({
+          id: i + 1,
+          name,
+          present: true,
+          classPoints: 0,
+          totalPoints: 0,
+          participations: 0
+        }));
+      }
+
+      function getCurrentDateTime() {
+        const now = new Date();
+        return {
+          date: now.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+          time: now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        };
+      }
+
+      // --- Estado Global ---
+      const initialDT = getCurrentDateTime();
+      let state = {
+        classroom: 'Aula 2',
+        sessionNumber: 1,
+        sessionName: 'Clase 1 – Participación en vivo',
+        sessionDate: initialDT.date,
+        sessionTime: initialDT.time,
+        selectedStudentId: 1,
+        soundEnabled: true,
+        testMode: false,
+        students: createDefaultStudents(),
+        history: [],       // Historial acumulado de todas las participaciones
+        undoStack: []      // Pila para deshacer puntajes recientes
+      };
+
+      let editingStudentId = null;
+      let obsPureActive = false;
+      let toastTimer = null;
+
+      // Canal de comunicación entre pestañas/ventanas (Panel Profesor <-> Ventana OBS)
+      let obsChannel = null;
+      try {
+        if ('BroadcastChannel' in window) {
+          obsChannel = new BroadcastChannel('tuprofe20_aula2_obs_channel');
+        }
+      } catch (err) {
+        console.warn('BroadcastChannel no disponible, usando fallback localStorage.', err);
+      }
+
+      // =========================================================================
+      // MOTOR DE AUDIO SINCRONIZADO (Tone.js, SIN URLs EXTERNAS)
+      // =========================================================================
+      const AudioEngine = {
+        started: false,
+        coinSynth: null,
+        fanfareSynth: null,
+        lastCoinSound: 0,
+
+        async ensureStarted() {
+          if (!state.soundEnabled || typeof Tone === 'undefined') return;
+          try {
+            if (Tone.context && Tone.context.state !== 'running') {
+              await Tone.start();
+            }
+            if (!this.coinSynth) {
+              this.coinSynth = new Tone.MetalSynth({
+                frequency: 420,
+                envelope: { attack: 0.002, decay: 0.14, release: 0.08 },
+                harmonicity: 5.1,
+                modulationIndex: 28,
+                resonance: 3800,
+                octaves: 1.4
+              }).toDestination();
+              this.coinSynth.volume.value = -16;
+            }
+            if (!this.fanfareSynth) {
+              this.fanfareSynth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: 'triangle' },
+                envelope: { attack: 0.015, decay: 0.2, sustain: 0.18, release: 0.45 }
+              }).toDestination();
+              this.fanfareSynth.volume.value = -10;
+            }
+            this.started = true;
+          } catch (err) {
+            console.warn('Audio no iniciado:', err);
+          }
+        },
+
+        playCoinBounce(intensity = 0.7) {
+          if (!state.soundEnabled || !this.coinSynth) return;
+          const nowMs = performance.now();
+          if (nowMs - this.lastCoinSound < 55) return; // Evita saturación de audio
+          this.lastCoinSound = nowMs;
+          try {
+            const pitch = 950 + Math.random() * 550;
+            this.coinSynth.frequency.setValueAtTime(pitch, Tone.now());
+            this.coinSynth.volume.value = -22 + Math.min(1, intensity) * 8;
+            this.coinSynth.triggerAttackRelease('32n');
+          } catch (e) {}
+        },
+
+        playCelebration(points) {
+          if (!state.soundEnabled || !this.fanfareSynth) return;
+          try {
+            const now = Tone.now();
+            if (points === 100) {
+              this.fanfareSynth.triggerAttackRelease('C5', '16n', now);
+              this.fanfareSynth.triggerAttackRelease('G5', '8n', now + 0.08);
+            } else if (points === 200) {
+              this.fanfareSynth.triggerAttackRelease('C5', '16n', now);
+              this.fanfareSynth.triggerAttackRelease('E5', '16n', now + 0.07);
+              this.fanfareSynth.triggerAttackRelease('G5', '8n', now + 0.14);
+            } else if (points === 500) {
+              ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
+                this.fanfareSynth.triggerAttackRelease(n, '8n', now + i * 0.075);
+              });
+            } else if (points === 1000) {
+              ['C5', 'E5', 'G5', 'B5', 'C6'].forEach((n, i) => {
+                this.fanfareSynth.triggerAttackRelease(n, '8n', now + i * 0.07);
+              });
+              this.fanfareSynth.triggerAttackRelease(['C5', 'G5', 'C6'], '4n', now + 0.36);
+            } else {
+              // 2000 pts: Fanfarria épica ascendente + acorde triunfal
+              ['C5', 'E5', 'G5', 'C6', 'D6', 'E6', 'G6'].forEach((n, i) => {
+                this.fanfareSynth.triggerAttackRelease(n, '16n', now + i * 0.06);
+              });
+              this.fanfareSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '2n', now + 0.45);
+            }
+          } catch (e) {}
+        }
+      };
+
+      // =========================================================================
+      // MOTOR DE ANIMACIÓN OBS (540×240, EFECTOS DE VIDEO + MONEDAS + 4 SEGUNDOS)
+      // =========================================================================
+      class ObsAlertRenderer {
+        constructor(backCanvasEl, canvasEl, cardEl, badgeEl, studentEl, pointsEl, enableAudio) {
+          this.backCanvas = backCanvasEl;
+          this.bctx = backCanvasEl.getContext('2d');
+          this.canvas = canvasEl;
+          this.ctx = canvasEl.getContext('2d');
+          this.card = cardEl;
+          this.badgeEl = badgeEl;
+          this.studentEl = studentEl;
+          this.pointsEl = pointsEl;
+          this.enableAudio = enableAudio;
+
+          this.coins = [];
+          this.particles = [];
+          this.rings = [];
+          this.sparks = [];
+          this.currentPoints = 100;
+          this.currentTier = SCORE_TIERS[100];
+          this.rafId = null;
+          this.hideTimer = null;
+          this.clearTimer = null;
+          this.startTime = 0;
+          this.active = false;
+        }
+
+        trigger(payload) {
+          const { studentName, points, isTest } = payload;
+          const tier = SCORE_TIERS[points] || SCORE_TIERS[100];
+          this.currentPoints = points;
+          this.currentTier = tier;
+
+          // Limpiar animación previa si existía
+          this.stopAll();
+
+          // Configurar tarjeta y resaltado de puntos
+          this.studentEl.textContent = studentName;
+          this.badgeEl.textContent = isTest ? `🧪 PRUEBA · ${tier.badge}` : tier.badge;
+          this.pointsEl.textContent = points >= 500 ? '+0' : `+${formatPoints(points)}`;
+          this.pointsEl.className = `obs-points-text font-black text-[48px] leading-none mt-1 ${points >= 1000 ? 'legend-glow' : ''}`;
+
+          this.card.className = `obs-card tier-${points}`;
+          // Forzar reflow para reiniciar transición limpia
+          void this.card.offsetWidth;
+          this.card.classList.add('show');
+
+          // 1. Generar monedas doradas 3D con física real y rebote enérgico
+          this.coins = [];
+          for (let i = 0; i < tier.coins; i++) {
+            this.coins.push({
+              x: 24 + Math.random() * 492,
+              y: -16 - Math.random() * (points >= 1000 ? 190 : 130),
+              vx: (Math.random() - 0.5) * (points >= 1000 ? 6.2 : 4.4),
+              vy: 1.8 + Math.random() * 4.2,
+              radius: (points >= 1000 ? 10 : 8.5) + Math.random() * 5,
+              spin: Math.random() * Math.PI * 2,
+              spinSpeed: 0.14 + Math.random() * 0.24,
+              bounces: 0,
+              restitution: 0.56 + Math.random() * 0.22
+            });
+          }
+
+          // 2. Generar chispas / confeti (paleta vibrante SIN verde puro #00FF00)
+          const palettes = {
+            100:  ['#00D2FF', '#38BDF8', '#FFFFFF', '#FFD700'],
+            200:  ['#00D2FF', '#60A5FA', '#FFD700', '#FFFFFF', '#818CF8'],
+            500:  ['#FFD700', '#FF9900', '#00D2FF', '#A855F7', '#FFFFFF'],
+            1000: ['#FFD700', '#FFF066', '#FF6B00', '#C084FC', '#00D2FF', '#FFFFFF'],
+            2000: ['#FFD700', '#FFF59D', '#FF2E93', '#00E5FF', '#A855F7', '#FFFFFF']
+          };
+          const palette = palettes[points] || palettes[100];
+
+          this.particles = [];
+          for (let i = 0; i < tier.particles; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 2.5 + Math.random() * (points >= 1000 ? 9.5 : 5.8);
+            this.particles.push({
+              x: 270 + (Math.random() - 0.5) * 140,
+              y: 120 + (Math.random() - 0.5) * 45,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 1.8,
+              size: 2.5 + Math.random() * 4.8,
+              color: palette[Math.floor(Math.random() * palette.length)],
+              shape: Math.random() > 0.45 ? 'star' : 'circle',
+              alpha: 1,
+              decay: 0.011 + Math.random() * 0.013
+            });
+          }
+
+          // 3. Fuegos artificiales / explosiones laterales para 200+ pts
+          this.sparks = [];
+          for (let f = 0; f < tier.fireworks; f++) {
+            const fx = f % 2 === 0 ? 45 + Math.random() * 65 : 430 + Math.random() * 65;
+            const fy = 40 + Math.random() * 140;
+            const delay = 180 + f * 240;
+            const count = points >= 2000 ? 22 : 14;
+            for (let k = 0; k < count; k++) {
+              const ang = (Math.PI * 2 * k) / count + Math.random() * 0.2;
+              const spd = 2.0 + Math.random() * 4.8;
+              this.sparks.push({
+                x: fx,
+                y: fy,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                delay,
+                life: 1,
+                color: palette[Math.floor(Math.random() * palette.length)],
+                size: 2.2 + Math.random() * 2.8
+              });
+            }
+          }
+
+          // 4. Ondas expansivas energéticas en la capa trasera
+          this.rings = [];
+          const ringCount = points >= 2000 ? 4 : points >= 1000 ? 3 : points >= 500 ? 2 : 1;
+          for (let r = 0; r < ringCount; r++) {
+            this.rings.push({
+              radius: 30,
+              maxRadius: 270 + r * 45,
+              alpha: 0.95,
+              delay: r * 150,
+              width: points >= 1000 ? 5 : 3.5,
+              color: r % 2 === 0 ? '#FFD700' : (points >= 2000 ? '#FF2E93' : '#00D2FF')
+            });
+          }
+
+          if (this.enableAudio) {
+            AudioEngine.playCelebration(points);
+          }
+
+          this.active = true;
+          this.startTime = performance.now();
+          this.loop();
+
+          // Desvanecimiento suave para desaparecer completamente a los 4.0 segundos
+          this.hideTimer = setTimeout(() => {
+            this.card.classList.remove('show');
+            this.card.classList.add('hide');
+          }, 3450);
+
+          this.clearTimer = setTimeout(() => {
+            this.stopAll();
+          }, 4000);
+        }
+
+        stopAll() {
+          this.active = false;
+          if (this.rafId) cancelAnimationFrame(this.rafId);
+          if (this.hideTimer) clearTimeout(this.hideTimer);
+          if (this.clearTimer) clearTimeout(this.clearTimer);
+          this.rafId = null;
+          this.coins = [];
+          this.particles = [];
+          this.rings = [];
+          this.sparks = [];
+          this.bctx.clearRect(0, 0, 540, 240);
+          this.ctx.clearRect(0, 0, 540, 240);
+          this.card.classList.remove('show', 'hide');
+        }
+
+        drawStar(ctx, x, y, r, color) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const ang = (i * Math.PI) / 2;
+            ctx.lineTo(Math.cos(ang) * r * 1.5, Math.sin(ang) * r * 1.5);
+            ctx.lineTo(Math.cos(ang + Math.PI / 4) * r * 0.45, Math.sin(ang + Math.PI / 4) * r * 0.45);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        loop() {
+          if (!this.active) return;
+          const elapsed = performance.now() - this.startTime;
+          const bctx = this.bctx;
+          const ctx = this.ctx;
+
+          bctx.clearRect(0, 0, 540, 240);
+          ctx.clearRect(0, 0, 540, 240);
+
+          // Animación de conteo ascendente rápido para puntajes altos (500, 1000, 2000)
+          if (this.currentPoints >= 500 && elapsed < 700) {
+            const progress = Math.min(1, elapsed / 620);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const val = Math.round((this.currentPoints * eased) / 50) * 50;
+            this.pointsEl.textContent = `+${formatPoints(Math.min(this.currentPoints, val))}`;
+          } else if (this.currentPoints >= 500) {
+            this.pointsEl.textContent = `+${formatPoints(this.currentPoints)}`;
+          }
+
+          // Opacidad global de salida suave entre 3.45s y 4.0s
+          const globalAlpha = elapsed > 3450 ? Math.max(0, 1 - (elapsed - 3450) / 550) : 1;
+
+          // --- CAPA TRASERA: RAYOS FUTURISTAS GIRATORIOS + ONDAS EXPANSIVAS ---
+          bctx.save();
+          bctx.globalAlpha = globalAlpha;
+
+          if (this.currentTier.rays > 0) {
+            const rayCount = this.currentTier.rays;
+            const rot = elapsed * (this.currentPoints >= 2000 ? 0.0022 : 0.0012);
+            bctx.save();
+            bctx.translate(270, 120);
+            bctx.rotate(rot);
+            for (let i = 0; i < rayCount; i++) {
+              const a1 = (i * Math.PI * 2) / rayCount;
+              const a2 = a1 + (Math.PI / rayCount) * 0.65;
+              const grad = bctx.createRadialGradient(0, 0, 20, 0, 0, 290);
+              if (this.currentPoints >= 2000) {
+                grad.addColorStop(0, i % 2 === 0 ? 'rgba(255, 215, 0, 0.72)' : 'rgba(255, 46, 147, 0.58)');
+                grad.addColorStop(1, 'rgba(255, 215, 0, 0)');
+              } else if (this.currentPoints >= 1000) {
+                grad.addColorStop(0, i % 2 === 0 ? 'rgba(255, 215, 0, 0.65)' : 'rgba(168, 85, 247, 0.45)');
+                grad.addColorStop(1, 'rgba(255, 215, 0, 0)');
+              } else {
+                grad.addColorStop(0, i % 2 === 0 ? 'rgba(0, 210, 255, 0.5)' : 'rgba(255, 180, 0, 0.35)');
+                grad.addColorStop(1, 'rgba(0, 210, 255, 0)');
+              }
+              bctx.fillStyle = grad;
+              bctx.beginPath();
+              bctx.moveTo(0, 0);
+              bctx.arc(0, 0, 290, a1, a2);
+              bctx.closePath();
+              bctx.fill();
+            }
+            bctx.restore();
+          }
+
+          for (const ring of this.rings) {
+            if (elapsed < ring.delay) continue;
+            ring.radius += this.currentPoints >= 1000 ? 8.5 : 6.8;
+            ring.alpha = Math.max(0, 1 - ring.radius / ring.maxRadius);
+            if (ring.alpha > 0.01) {
+              bctx.beginPath();
+              bctx.arc(270, 120, ring.radius, 0, Math.PI * 2);
+              bctx.strokeStyle = ring.color;
+              bctx.lineWidth = ring.width;
+              bctx.globalAlpha = ring.alpha * globalAlpha;
+              bctx.stroke();
+            }
+          }
+          bctx.restore();
+
+          // --- CAPA FRONTAL: PARTÍCULAS, FUEGOS ARTIFICIALES Y MONEDAS DORADAS ---
+          ctx.save();
+          ctx.globalAlpha = globalAlpha;
+
+          // 1. Partículas y estrellas brillantes
+          for (const p of this.particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.13;
+            p.alpha -= p.decay;
+            if (p.alpha > 0) {
+              ctx.globalAlpha = Math.max(0, p.alpha) * globalAlpha;
+              if (p.shape === 'star') {
+                this.drawStar(ctx, p.x, p.y, p.size, p.color);
+              } else {
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          // 2. Fuegos artificiales laterales sincronizados
+          for (const sp of this.sparks) {
+            if (elapsed < sp.delay || sp.life <= 0) continue;
+            sp.x += sp.vx;
+            sp.y += sp.vy;
+            sp.vy += 0.08;
+            sp.vx *= 0.98;
+            sp.life -= 0.022;
+            if (sp.life > 0) {
+              ctx.globalAlpha = sp.life * globalAlpha;
+              this.drawStar(ctx, sp.x, sp.y, sp.size, sp.color);
+            }
+          }
+
+          // 3. Monedas doradas con física y rebote sincronizado con audio
+          const floorY = 230;
+          for (const c of this.coins) {
+            c.vy += 0.44;
+            c.x += c.vx;
+            c.y += c.vy;
+            c.spin += c.spinSpeed;
+
+            if (c.x < c.radius) {
+              c.x = c.radius;
+              c.vx *= -0.72;
+            } else if (c.x > 540 - c.radius) {
+              c.x = 540 - c.radius;
+              c.vx *= -0.72;
+            }
+
+            if (c.y + c.radius > floorY) {
+              c.y = floorY - c.radius;
+              if (Math.abs(c.vy) > 1.8) {
+                if (this.enableAudio && c.bounces < 2) {
+                  AudioEngine.playCoinBounce(Math.min(1, Math.abs(c.vy) / 10));
+                }
+                c.vy = -c.vy * c.restitution;
+                c.vx *= 0.88;
+                c.bounces++;
+              } else {
+                c.vy = 0;
+                c.vx *= 0.82;
+              }
+            }
+
+            const scaleX = Math.max(0.22, Math.abs(Math.cos(c.spin)));
+            ctx.save();
+            ctx.globalAlpha = globalAlpha;
+            ctx.translate(c.x, c.y);
+            ctx.scale(scaleX, 1);
+
+            ctx.beginPath();
+            ctx.arc(0, 0, c.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#B45309';
+            ctx.fill();
+
+            const grad = ctx.createRadialGradient(-c.radius * 0.3, -c.radius * 0.3, 1, 0, 0, c.radius);
+            grad.addColorStop(0, '#FFFFFF');
+            grad.addColorStop(0.28, '#FFF3A1');
+            grad.addColorStop(0.6, '#FFD700');
+            grad.addColorStop(1, '#F59E0B');
+            ctx.beginPath();
+            ctx.arc(0, 0, c.radius * 0.86, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.fillStyle = '#92400E';
+            ctx.font = `900 ${Math.round(c.radius * 0.95)}px Orbitron, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('★', 0, 1);
+
+            ctx.restore();
+          }
+
+          ctx.restore();
+          this.rafId = requestAnimationFrame(() => this.loop());
+        }
+      }
+
+      // Instancias de renderizador OBS (Monitor interno y Vista Pura 540x240)
+      const previewRenderer = new ObsAlertRenderer(
+        document.getElementById('obsBackCanvasPreview'),
+        document.getElementById('obsCanvasPreview'),
+        document.getElementById('obsCardPreview'),
+        document.getElementById('obsBadgePreview'),
+        document.getElementById('obsStudentPreview'),
+        document.getElementById('obsPointsPreview'),
+        true
+      );
+
+      const pureRenderer = new ObsAlertRenderer(
+        document.getElementById('obsBackCanvasPure'),
+        document.getElementById('obsCanvasPure'),
+        document.getElementById('obsCardPure'),
+        document.getElementById('obsBadgePure'),
+        document.getElementById('obsStudentPure'),
+        document.getElementById('obsPointsPure'),
+        true
+      );
+
+      // =========================================================================
+      // PERSISTENCIA Y AUTOGUARDADO
+      // =========================================================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tuprofe20_lab_aula2_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.students) && parsed.students.length >= 1) {
+              state = {
+                ...state,
+                ...parsed,
+                students: parsed.students.slice(0, MAX_STUDENTS),
+                testMode: false
+              };
+            }
+          }
+        } catch (e) {
+          console.warn('Error leyendo autoguardado:', e);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const badge = document.getElementById('autosaveBadge');
+          if (badge) {
+            badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Guardado ✓';
+            setTimeout(() => {
+              badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Guardado';
+            }, 900);
+          }
+        } catch (e) {
+          console.warn('Error guardando estado:', e);
+        }
+      }
+
+      // =========================================================================
+      // DISPARO Y SINCRONIZACIÓN DE ALERTAS OBS
+      // =========================================================================
+      function broadcastObsAlert(studentName, points, isTest = false) {
+        const payload = {
+          studentName,
+          points,
+          isTest,
+          ts: Date.now()
+        };
+
+        // Reproducir en la vista activa local
+        if (obsPureActive) {
+          pureRenderer.trigger(payload);
+        } else {
+          previewRenderer.trigger(payload);
+        }
+
+        // Enviar a cualquier otra pestaña / ventana OBS abierta
+        try {
+          if (obsChannel) {
+            obsChannel.postMessage({ type: 'OBS_ALERT', payload });
+          }
+          localStorage.setItem(EVENT_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      // Escuchar eventos desde el panel del profesor cuando esta ventana está en modo OBS
+      if (obsChannel) {
+        obsChannel.onmessage = (ev) => {
+          if (ev.data && ev.data.type === 'OBS_ALERT' && ev.data.payload) {
+            if (obsPureActive) {
+              pureRenderer.trigger(ev.data.payload);
+            }
+          }
+        };
+      }
+
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === EVENT_KEY && ev.newValue) {
+          try {
+            const payload = JSON.parse(ev.newValue);
+            if (obsPureActive) {
+              pureRenderer.trigger(payload);
+            }
+          } catch (e) {}
+        }
+      });
+
+      // =========================================================================
+      // LÓGICA DE PUNTUACIÓN, ASISTENCIA Y CORRECCIÓN
+      // =========================================================================
+      function formatPoints(num) {
+        return Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      }
+
+      function getSelectedStudent() {
+        return state.students.find(s => s.id === state.selectedStudentId) || state.students[0];
+      }
+
+      async function awardPoints(points) {
+        await AudioEngine.ensureStarted();
+        const student = getSelectedStudent();
+        if (!student) return;
+
+        // Si está en Modo Prueba, dispara la alerta OBS pero NO modifica puntajes
+        if (state.testMode) {
+          broadcastObsAlert(student.name, points, true);
+          showToast(`🧪 Prueba +${formatPoints(points)} pts (Sin sumar)`);
+          return;
+        }
+
+        // Marcar automáticamente como presente si recibe puntos
+        const prevPresent = student.present;
+        student.present = true;
+        student.classPoints += points;
+        student.totalPoints += points;
+        student.participations += 1;
+
+        const record = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+          time: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          classroom: state.classroom,
+          session: state.sessionName,
+          studentId: student.id,
+          studentName: student.name,
+          points,
+          reason: SCORE_TIERS[points]?.label || 'Participación'
+        };
+
+        state.history.push(record);
+        state.undoStack.push({
+          recordId: record.id,
+          studentId: student.id,
+          points,
+          prevPresent
+        });
+        if (state.undoStack.length > 25) state.undoStack.shift();
+
+        saveState();
+        renderAll();
+        broadcastObsAlert(student.name, points, false);
+        showToast(`+${formatPoints(points)} pts para ${student.name}`);
+      }
+
+      function undoLastAward() {
+        if (state.undoStack.length === 0) {
+          showToast('No hay acciones para deshacer');
+          return;
+        }
+        const last = state.undoStack.pop();
+        const student = state.students.find(s => s.id === last.studentId);
+        if (student) {
+          student.classPoints = Math.max(0, student.classPoints - last.points);
+          student.totalPoints = Math.max(0, student.totalPoints - last.points);
+          student.participations = Math.max(0, student.participations - 1);
+          student.present = last.prevPresent;
+        }
+        state.history = state.history.filter(h => h.id !== last.recordId);
+        saveState();
+        renderAll();
+        showToast(`↩ Deshecho: -${formatPoints(last.points)} pts`);
+      }
+
+      function toggleAttendance(studentId) {
+        const student = state.students.find(s => s.id === studentId);
+        if (!student) return;
+        student.present = !student.present;
+        saveState();
+        renderAll();
+      }
+
+      // =========================================================================
+      // IMPORTAR ALUMNOS DESDE EXCEL (.xlsx, .xls, .csv) HASTA 15 ALUMNOS
+      // =========================================================================
+      function importStudentsFromExcel(file) {
+        if (!file) return;
+        if (typeof XLSX === 'undefined') {
+          showToast('Error: Librería Excel no disponible');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+            const ignoredHeaders = new Set([
+              'alumno', 'alumnos', 'nombre', 'nombres', 'estudiante', 'estudiantes',
+              'apellidos y nombres', 'nombre completo', 'participante', 'lista', 'n°', 'no', '#', 'id'
+            ]);
+
+            const extractedNames = [];
+
+            for (const row of rows) {
+              if (!Array.isArray(row)) continue;
+              // Buscar la primera celda de texto válida que no sea un índice numérico ni encabezado
+              const candidate = row.find(cell => {
+                const txt = String(cell ?? '').trim();
+                if (!txt || txt.length < 2) return false;
+                if (/^\d+([.,]\d+)?$/.test(txt)) return false;
+                if (ignoredHeaders.has(txt.toLowerCase())) return false;
+                return true;
+              });
+
+              if (candidate) {
+                const cleanName = String(candidate).trim().slice(0, 40);
+                if (cleanName && !extractedNames.includes(cleanName)) {
+                  extractedNames.push(cleanName);
+                }
+              }
+              if (extractedNames.length >= MAX_STUDENTS) break;
+            }
+
+            if (extractedNames.length === 0) {
+              showToast('No se encontraron nombres válidos en el Excel');
+              return;
+            }
+
+            state.students = extractedNames.map((name, idx) => ({
+              id: idx + 1,
+              name,
+              present: true,
+              classPoints: 0,
+              totalPoints: 0,
+              participations: 0
+            }));
+            state.selectedStudentId = state.students[0].id;
+            state.undoStack = [];
+            saveState();
+            renderAll();
+            showToast(`📥 ${extractedNames.length} alumnos cargados desde Excel`);
+          } catch (err) {
+            console.error(err);
+            showToast('Error al leer el archivo Excel');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function addNewStudent() {
+        if (state.students.length >= MAX_STUDENTS) {
+          showToast(`Máximo alcanzado (${MAX_STUDENTS} alumnos)`);
+          return;
+        }
+        const nextId = state.students.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+        const newStudent = {
+          id: nextId,
+          name: `Alumno ${state.students.length + 1}`,
+          present: true,
+          classPoints: 0,
+          totalPoints: 0,
+          participations: 0
+        };
+        state.students.push(newStudent);
+        state.selectedStudentId = newStudent.id;
+        saveState();
+        renderAll();
+        openEditModal(newStudent.id);
+      }
+
+      // =========================================================================
+      // RENDERIZADO DEL PANEL VERTICAL 9:16
+      // =========================================================================
+      function renderAll() {
+        // Actualizar cabecera con Aula y Título de clase
+        const totalStudents = state.students.length;
+        const presentCount = state.students.filter(s => s.present).length;
+        document.getElementById('headerClassroomSubtitle').textContent = `${state.classroom} – ${state.sessionName || 'Participación en vivo'}`;
+        document.getElementById('classroomSelect').value = state.classroom;
+        const titleInput = document.getElementById('classTitleInput');
+        if (document.activeElement !== titleInput) {
+          titleInput.value = state.sessionName;
+        }
+        document.getElementById('attendanceSummary').textContent = `${presentCount}/${totalStudents} Pres.`;
+        document.getElementById('studentCountBadge').textContent = totalStudents;
+        document.getElementById('btnAddStudent').disabled = totalStudents >= MAX_STUDENTS;
+        document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('btnUndo').disabled = state.undoStack.length === 0;
+
+        // Alumno seleccionado
+        const sel = getSelectedStudent();
+        document.getElementById('selectedStudentName').textContent = sel ? sel.name : 'Selecciona un alumno';
+        document.getElementById('selectedStudentPoints').textContent = sel ? `${formatPoints(sel.classPoints)} pts` : '0 pts';
+
+        // Estado visual Modo Prueba
+        const testBanner = document.getElementById('testModeBanner');
+        const btnTest = document.getElementById('btnTestMode');
+        if (state.testMode) {
+          testBanner.classList.remove('hidden');
+          btnTest.className = 'px-2.5 py-2 rounded-xl border text-[11px] font-bold flex flex-col items-center justify-center leading-tight active:scale-95 transition bg-purple-600 border-amber-300 text-white glow-gold shrink-0';
+        } else {
+          testBanner.classList.add('hidden');
+          btnTest.className = 'px-2.5 py-2 rounded-xl border text-[11px] font-bold flex flex-col items-center justify-center leading-tight active:scale-95 transition bg-purple-600/25 border-purple-400/50 text-purple-200 shrink-0';
+        }
+
+        // Calcular líder actual de la clase
+        const maxClassPts = Math.max(0, ...state.students.map(s => s.classPoints));
+
+        // Renderizar tarjetas de los 12 alumnos
+        const container = document.getElementById('studentsContainer');
+        container.innerHTML = '';
+
+        state.students.forEach((student, index) => {
+          const isSelected = student.id === state.selectedStudentId;
+          const isLeader = maxClassPts > 0 && student.classPoints === maxClassPts;
+
+          const card = document.createElement('div');
+          card.className = `rounded-2xl p-2.5 border transition flex items-center justify-between gap-2 cursor-pointer ${
+            isSelected
+              ? 'bg-gradient-to-r from-[#0F2657] to-[#132049] border-cyan-400 glow-blue'
+              : 'bg-[#0C1733]/90 border-white/10 hover:border-cyan-400/40'
+          } ${!student.present ? 'opacity-65' : ''}`;
+
+          card.onclick = () => {
+            state.selectedStudentId = student.id;
+            saveState();
+            renderAll();
+          };
+
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <!-- Número / Corona -->
+              <div class="w-7 h-7 rounded-xl flex items-center justify-center font-display text-[11px] font-extrabold shrink-0 ${
+                isLeader
+                  ? 'bg-gradient-to-br from-yellow-300 to-amber-500 text-slate-950'
+                  : isSelected
+                    ? 'bg-cyan-400 text-slate-950'
+                    : 'bg-slate-800 text-cyan-300 border border-white/10'
+              }">
+                ${isLeader ? '👑' : index + 1}
+              </div>
+
+              <!-- Nombre y Puntajes -->
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white truncate">${escapeHtml(student.name)}</span>
+                </div>
+                <div class="flex items-center gap-2 mt-0.5 text-[10px]">
+                  <span class="text-amber-300 font-bold">Clase: ${formatPoints(student.classPoints)}</span>
+                  <span class="text-slate-500">•</span>
+                  <span class="text-cyan-300/90 font-semibold">Acum: ${formatPoints(student.totalPoints)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Acciones: Asistencia y Editar/Corregir -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-att-id="${student.id}" title="Cambiar asistencia" class="px-2 py-1.5 rounded-xl text-[10px] font-extrabold border transition active:scale-95 ${
+                student.present
+                  ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
+                  : 'bg-rose-500/20 border-rose-400/50 text-rose-300'
+              }">
+                ${student.present ? 'PRES' : 'AUS'}
+              </button>
+              <button data-edit-id="${student.id}" title="Editar nombre o corregir puntaje" class="w-8 h-8 rounded-xl bg-slate-800/90 border border-white/15 text-amber-300 text-xs flex items-center justify-center active:scale-95 transition">
+                ✏️
+              </button>
+            </div>
+          `;
+
+          // Eventos de botones internos (evitando propagar el click de selección)
+          card.querySelector('[data-att-id]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleAttendance(student.id);
+          });
+
+          card.querySelector('[data-edit-id]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditModal(student.id);
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // ESCALADO RESPONSIVO DEL MONITOR OBS 540×240
+      // =========================================================================
+      function updateObsPreviewScale() {
+        const wrapper = document.getElementById('obsPreviewWrapper');
+        const scaler = document.getElementById('obsPreviewScaler');
+        if (!wrapper || !scaler) return;
+        const w = wrapper.clientWidth;
+        if (w > 0) {
+          const scale = w / 540;
+          scaler.style.transform = `scale(${scale})`;
+        }
+      }
+
+      // =========================================================================
+      // MODALES (EDICIÓN, RANKING, NUEVA CLASE, TEST OBS)
+      // =========================================================================
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      function openEditModal(studentId) {
+        const s = state.students.find(st => st.id === studentId);
+        if (!s) return;
+        editingStudentId = studentId;
+        document.getElementById('editStudentNameInput').value = s.name;
+        document.getElementById('editStudentClassPts').value = s.classPoints;
+        document.getElementById('editStudentTotalPts').value = s.totalPoints;
+        openModal('modalEditStudent');
+      }
+
+      function openRankingModal() {
+        document.getElementById('rankingModalTitle').textContent = `🏆 Ranking ${state.classroom}`;
+        const list = document.getElementById('rankingList');
+        const sorted = [...state.students].sort((a, b) => b.totalPoints - a.totalPoints || b.classPoints - a.classPoints);
+        list.innerHTML = sorted.map((s, idx) => {
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+          return `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border ${idx < 3 ? 'border-amber-400/45' : 'border-white/10'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-display text-xs font-black w-6 text-center text-amber-300">${medal}</span>
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(s.name)}</span>
+              </div>
+              <div class="text-right shrink-0 pl-2">
+                <div class="font-display text-xs font-black text-amber-300">${formatPoints(s.totalPoints)} pts</div>
+                <div class="text-[10px] text-cyan-300">Hoy: ${formatPoints(s.classPoints)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        openModal('modalRanking');
+      }
+
+      // =========================================================================
+      // EXPORTACIÓN PDF POR CLASE (jsPDF + AutoTable) CON AULA, FECHA Y HORA
+      // =========================================================================
+      function exportClassPDF() {
+        try {
+          if (!window.jspdf || !window.jspdf.jsPDF) {
+            showToast('Error: Librería PDF no cargada');
+            return;
+          }
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const nowDT = getCurrentDateTime();
+
+          // Encabezado futurista azul eléctrico
+          doc.setFillColor(7, 16, 38);
+          doc.rect(0, 0, 210, 38, 'F');
+          doc.setFillColor(0, 210, 255);
+          doc.rect(0, 38, 210, 1.8, 'F');
+
+          doc.setTextColor(255, 215, 0);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(16);
+          doc.text(`TuProfe20 Lab | ${state.classroom} - Participacion en vivo`, 14, 14);
+
+          doc.setTextColor(225, 245, 255);
+          doc.setFontSize(10.5);
+          doc.setFont('helvetica', 'bold');
+          doc.text(`Clase: ${state.sessionName}`, 14, 22);
+
+          doc.setTextColor(186, 230, 253);
+          doc.setFontSize(9.5);
+          doc.setFont('helvetica', 'normal');
+          doc.text(`Fecha: ${nowDT.date}   |   Hora: ${nowDT.time}   |   Lema: "Aprende haciendo"`, 14, 30);
+
+          const presentCount = state.students.filter(s => s.present).length;
+          const totalClassPts = state.students.reduce((acc, s) => acc + s.classPoints, 0);
+
+          doc.setTextColor(20, 30, 50);
+          doc.setFontSize(10);
+          doc.setFont('helvetica', 'bold');
+          doc.text(`Asistencia: ${presentCount} de ${state.students.length} alumnos presentes   |   Puntos repartidos hoy: ${formatPoints(totalClassPts)} pts`, 14, 47);
+
+          const sorted = [...state.students].sort((a, b) => b.classPoints - a.classPoints);
+          const rows = sorted.map((s, i) => [
+            i + 1,
+            s.name,
+            s.present ? 'Presente' : 'Ausente',
+            formatPoints(s.classPoints),
+            formatPoints(s.totalPoints)
+          ]);
+
+          doc.autoTable({
+            startY: 52,
+            head: [['#', 'Alumno', 'Asistencia', 'Puntos Clase', 'Acumulado']],
+            body: rows,
+            theme: 'grid',
+            headStyles: { fillColor: [0, 87, 255], textColor: [255, 255, 255], fontStyle: 'bold' },
+            alternateRowStyles: { fillColor: [240, 247, 255] },
+            styles: { fontSize: 10, cellPadding: 3 }
+          });
+
+          const finalY = doc.lastAutoTable.finalY + 10;
+          doc.setFontSize(9);
+          doc.setTextColor(100, 116, 139);
+          doc.text(`Generado el ${nowDT.date} a las ${nowDT.time} · TuProfe20 Lab - "Aprende haciendo"`, 14, finalY);
+
+          const safeAula = state.classroom.replace(/\s+/g, '');
+          const safeName = state.sessionName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
+          doc.save(`TuProfe20_${safeAula}_${safeName}.pdf`);
+          showToast('📄 PDF de la clase descargado');
+        } catch (err) {
+          console.error(err);
+          showToast('No se pudo generar el PDF');
+        }
+      }
+
+      // =========================================================================
+      // EXPORTACIÓN EXCEL ACUMULADO (.xlsx) CON AULA, TÍTULO, FECHA Y HORA
+      // =========================================================================
+      function exportAccumulatedExcel() {
+        try {
+          if (typeof XLSX === 'undefined') {
+            showToast('Error: Librería Excel no cargada');
+            return;
+          }
+
+          const nowDT = getCurrentDateTime();
+
+          // Hoja 1: Resumen Acumulado con encabezado de Aula, Clase, Fecha y Hora
+          const summaryAoA = [
+            ['TuProfe20 Lab – Reporte Acumulado de Participación'],
+            ['Aula', state.classroom, 'Título de Clase', state.sessionName],
+            ['Fecha de descarga', nowDT.date, 'Hora de descarga', nowDT.time],
+            [],
+            ['Puesto', 'Alumno', 'Asistencia Actual', 'Puntos Clase Actual', 'Puntos Acumulados', 'Participaciones']
+          ];
+
+          [...state.students]
+            .sort((a, b) => b.totalPoints - a.totalPoints)
+            .forEach((s, idx) => {
+              summaryAoA.push([
+                idx + 1,
+                s.name,
+                s.present ? 'Presente' : 'Ausente',
+                s.classPoints,
+                s.totalPoints,
+                s.participations
+              ]);
+            });
+
+          // Hoja 2: Historial Detallado con Fecha, Hora y Aula
+          const historyRows = state.history.length > 0
+            ? state.history.map(h => ({
+                'Fecha': h.date,
+                'Hora': h.time,
+                'Aula': h.classroom || state.classroom,
+                'Título de Clase': h.session,
+                'Alumno': h.studentName,
+                'Puntos': h.points,
+                'Motivo': h.reason
+              }))
+            : [{ 'Fecha': nowDT.date, 'Hora': nowDT.time, 'Aula': state.classroom, 'Mensaje': 'Sin participaciones registradas aún' }];
+
+          const wb = XLSX.utils.book_new();
+          const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoA);
+          const wsHistory = XLSX.utils.json_to_sheet(historyRows);
+
+          const safeAula = state.classroom.replace(/\s+/g, '');
+          XLSX.utils.book_append_sheet(wb, wsSummary, `Acumulado_${safeAula}`);
+          XLSX.utils.book_append_sheet(wb, wsHistory, 'Historial_Vivo');
+
+          XLSX.writeFile(wb, `TuProfe20_${safeAula}_Acumulado_${new Date().toISOString().slice(0, 10)}.xlsx`);
+          showToast('📊 Excel acumulado descargado');
+        } catch (err) {
+          console.error(err);
+          showToast('No se pudo generar el Excel');
+        }
+      }
+
+      // =========================================================================
+      // CAMBIO ENTRE PANEL PROFESOR Y VISTA PURA OBS (540×240, #00FF00)
+      // =========================================================================
+      function setObsPureMode(enable) {
+        obsPureActive = enable;
+        const teacherApp = document.getElementById('teacherApp');
+        const obsPureApp = document.getElementById('obsPureApp');
+
+        if (enable) {
+          document.body.classList.remove('teacher-mode');
+          document.body.classList.add('obs-pure-mode');
+          teacherApp.classList.add('hidden');
+          obsPureApp.classList.remove('hidden');
+          previewRenderer.stopAll();
+        } else {
+          document.body.classList.remove('obs-pure-mode');
+          document.body.classList.add('teacher-mode');
+          obsPureApp.classList.add('hidden');
+          teacherApp.classList.remove('hidden');
+          pureRenderer.stopAll();
+          setTimeout(updateObsPreviewScale, 50);
+        }
+      }
+
+      // Copiar URL para fuente de navegador en OBS (usando execCommand por compatibilidad iframe)
+      function copyObsUrl() {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('obs', '1');
+          const text = url.toString();
+
+          const tempInput = document.createElement('textarea');
+          tempInput.value = text;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast('📋 URL OBS copiada (540×240)');
+        } catch (e) {
+          showToast('Usa ?obs=1 al final de la URL en OBS');
+        }
+      }
+
+      // =========================================================================
+      // UTILIDADES UI
+      // =========================================================================
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        const txt = document.getElementById('toastText');
+        txt.textContent = msg;
+        box.classList.remove('opacity-0');
+        box.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.remove('opacity-100');
+          box.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS
+      // =========================================================================
+      function bindEvents() {
+        // Selector de Aula (Aula 1 a Aula 5)
+        document.getElementById('classroomSelect').addEventListener('change', (e) => {
+          state.classroom = e.target.value;
+          saveState();
+          renderAll();
+          showToast(`🏫 Cambiado a ${state.classroom}`);
+        });
+
+        // Título editable de la clase
+        document.getElementById('classTitleInput').addEventListener('input', (e) => {
+          state.sessionName = e.target.value;
+          document.getElementById('headerClassroomSubtitle').textContent = `${state.classroom} – ${state.sessionName || 'Participación en vivo'}`;
+          saveState();
+        });
+
+        // Importar alumnos desde Excel (hasta 15)
+        const excelInput = document.getElementById('excelStudentsInput');
+        document.getElementById('btnImportExcel').addEventListener('click', () => {
+          excelInput.value = '';
+          excelInput.click();
+        });
+        excelInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            importStudentsFromExcel(e.target.files[0]);
+          }
+        });
+
+        // Agregar alumno manualmente (hasta 15)
+        document.getElementById('btnAddStudent').addEventListener('click', addNewStudent);
+
+        // Botones de puntaje (+100, +200, +500, +1000, +2000)
+        document.querySelectorAll('.score-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pts = parseInt(btn.getAttribute('data-points'), 10);
+            awardPoints(pts);
+          });
+        });
+
+        // Toggle sonido
+        document.getElementById('btnToggleSound').addEventListener('click', async () => {
+          state.soundEnabled = !state.soundEnabled;
+          if (state.soundEnabled) await AudioEngine.ensureStarted();
+          saveState();
+          renderAll();
+          showToast(state.soundEnabled ? '🔊 Audio activado' : '🔇 Audio silenciado');
+        });
+
+        // Mostrar/ocultar monitor OBS en el panel móvil
+        document.getElementById('btnToggleObsMonitor').addEventListener('click', () => {
+          const sec = document.getElementById('obsMonitorSection');
+          sec.classList.toggle('hidden');
+          if (!sec.classList.contains('hidden')) {
+            setTimeout(updateObsPreviewScale, 20);
+          }
+        });
+
+        // Abrir ventana independiente de 540x240 para OBS
+        document.getElementById('btnOpenObsPopup').addEventListener('click', () => {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('obs', '1');
+            const win = window.open(url.toString(), 'TuProfe20_OBS_Alert', 'width=540,height=240,menubar=no,toolbar=no,location=no,status=no');
+            if (!win) {
+              showToast('Permite ventanas emergentes o usa "Pantalla Pura"');
+            }
+          } catch (e) {
+            showToast('Usa el botón "Pantalla Pura" para vista OBS');
+          }
+        });
+
+        // Cambiar a pantalla OBS pura en la misma pestaña
+        document.getElementById('btnSwitchObsPure').addEventListener('click', () => setObsPureMode(true));
+        document.getElementById('btnExitObsPure').addEventListener('click', () => setObsPureMode(false));
+        document.getElementById('btnTestInObsPure').addEventListener('click', async () => {
+          await AudioEngine.ensureStarted();
+          pureRenderer.trigger({ studentName: getSelectedStudent().name, points: 2000, isTest: true });
+        });
+
+        // Copiar URL OBS
+        document.getElementById('btnCopyObsUrl').addEventListener('click', copyObsUrl);
+
+        // Modo prueba (no altera puntajes reales)
+        document.getElementById('btnTestMode').addEventListener('click', () => {
+          state.testMode = !state.testMode;
+          renderAll();
+          showToast(state.testMode ? '🧪 Modo Prueba activado' : 'Modo Real activado');
+        });
+        document.getElementById('btnExitTestMode').addEventListener('click', () => {
+          state.testMode = false;
+          renderAll();
+        });
+
+        // Modal rápido de Test OBS
+        document.getElementById('btnQuickTestBurst').addEventListener('click', () => openModal('modalTestObs'));
+        document.querySelectorAll('.test-tier-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const pts = parseInt(btn.getAttribute('data-test-tier'), 10);
+            await AudioEngine.ensureStarted();
+            closeModal('modalTestObs');
+            const sel = getSelectedStudent();
+            broadcastObsAlert(sel ? sel.name : 'Alumno Prueba', pts, true);
+            showToast(`⚡ Prueba OBS +${formatPoints(pts)} (Sin alterar puntajes)`);
+          });
+        });
+
+        // Deshacer
+        document.getElementById('btnUndo').addEventListener('click', undoLastAward);
+
+        // Ranking y Nueva Clase
+        document.getElementById('btnRanking').addEventListener('click', openRankingModal);
+        document.getElementById('btnNewSession').addEventListener('click', () => {
+          document.getElementById('newSessionNameInput').value = `Clase ${state.sessionNumber + 1}`;
+          openModal('modalNewSession');
+        });
+
+        document.getElementById('btnConfirmNewSession').addEventListener('click', () => {
+          const nameInput = document.getElementById('newSessionNameInput').value.trim();
+          const nowDT = getCurrentDateTime();
+          state.sessionNumber += 1;
+          state.sessionName = nameInput || `Clase ${state.sessionNumber}`;
+          state.sessionDate = nowDT.date;
+          state.sessionTime = nowDT.time;
+          state.students.forEach(s => {
+            s.classPoints = 0;
+            s.present = true;
+          });
+          state.undoStack = [];
+          saveState();
+          renderAll();
+          closeModal('modalNewSession');
+          showToast(`✨ Iniciada: ${state.sessionName}`);
+        });
+
+        // Reinicio total con doble clic seguro (sin confirm())
+        let resetArmed = false;
+        const btnReset = document.getElementById('btnResetAllData');
+        btnReset.addEventListener('click', () => {
+          if (!resetArmed) {
+            resetArmed = true;
+            btnReset.textContent = '⚠️ Pulsa de nuevo para confirmar reinicio total';
+            setTimeout(() => {
+              resetArmed = false;
+              btnReset.textContent = '🗑 Reiniciar Todo el Ciclo (Cero absoluto)';
+            }, 3500);
+            return;
+          }
+          state.sessionNumber = 1;
+          state.sessionName = 'Clase 1';
+          state.sessionDate = new Date().toLocaleDateString('es-PE');
+          state.students.forEach(s => {
+            s.classPoints = 0;
+            s.totalPoints = 0;
+            s.participations = 0;
+            s.present = true;
+          });
+          state.history = [];
+          state.undoStack = [];
+          saveState();
+          renderAll();
+          closeModal('modalNewSession');
+          showToast('Ciclo reiniciado a cero');
+        });
+
+        // Guardar edición de alumno y corrección de puntajes
+        document.querySelectorAll('.adj-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const delta = parseInt(btn.getAttribute('data-adjust'), 10);
+            const cEl = document.getElementById('editStudentClassPts');
+            const tEl = document.getElementById('editStudentTotalPts');
+            cEl.value = Math.max(0, (parseInt(cEl.value, 10) || 0) + delta);
+            tEl.value = Math.max(0, (parseInt(tEl.value, 10) || 0) + delta);
+          });
+        });
+
+        document.getElementById('btnSaveStudentEdit').addEventListener('click', () => {
+          const s = state.students.find(st => st.id === editingStudentId);
+          if (!s) return;
+          const newName = document.getElementById('editStudentNameInput').value.trim();
+          const newClass = Math.max(0, parseInt(document.getElementById('editStudentClassPts').value, 10) || 0);
+          const newTotal = Math.max(0, parseInt(document.getElementById('editStudentTotalPts').value, 10) || 0);
+
+          if (newName) s.name = newName;
+          s.classPoints = newClass;
+          s.totalPoints = newTotal;
+
+          saveState();
+          renderAll();
+          closeModal('modalEditStudent');
+          showToast(`✏️ Datos actualizados: ${s.name}`);
+        });
+
+        // Eliminar alumno desde el modal de edición (si hay más de 1)
+        document.getElementById('btnDeleteStudent').addEventListener('click', () => {
+          if (state.students.length <= 1) {
+            showToast('Debe quedar al menos 1 alumno');
+            return;
+          }
+          state.students = state.students.filter(st => st.id !== editingStudentId);
+          if (state.selectedStudentId === editingStudentId) {
+            state.selectedStudentId = state.students[0].id;
+          }
+          saveState();
+          renderAll();
+          closeModal('modalEditStudent');
+          showToast('🗑 Alumno eliminado de la lista');
+        });
+
+        // Exportaciones
+        document.getElementById('btnExportPDF').addEventListener('click', exportClassPDF);
+        document.getElementById('btnExportExcel').addEventListener('click', exportAccumulatedExcel);
+
+        // Cerrar modales
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+        });
+
+        window.addEventListener('resize', updateObsPreviewScale);
+      }
+
+      // =========================================================================
+      // INICIALIZACIÓN
+      // =========================================================================
+      window.addEventListener('load', () => {
+        loadState();
+        bindEvents();
+        renderAll();
+        updateObsPreviewScale();
+
+        // Detectar si se abrió directamente como fuente de navegador OBS (?obs=1)
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('obs') === '1') {
+          setObsPureMode(true);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
